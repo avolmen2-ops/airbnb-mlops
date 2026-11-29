@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+#устанавливаем рабочую директорию внутри контейнера
+WORKDIR /app
+#копируем файл с зависимостями
+COPY requirements.txt .
+#устанавливаем библиотеки внутри образа
+RUN pip install --no-cache-dir -r requirements.txt
+#копируем скрипт обучения
+COPY train.py .
+#запускаем обучение при старте контейнера
+CMD ["python", "-u", "train.py"]
