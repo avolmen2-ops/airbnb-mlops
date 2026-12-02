@@ -104,10 +104,34 @@ AWS_DEFAULT_REGION=ru-central1
 S3_ENDPOINT_URL=https://storage.yandexcloud.net
 S3_BUCKET=mlops26-course-bucket
 S3_KEY=prepared/train.csv
+
+Если нужно запустить только обучение, то выполняем из корня проекта
+```bash
+docker compose up --build train
 ```
-Для сборки образа и запуска обучения необходимо выполнить:
+Сервис "train" загружает данные из S3, выполняет предобработку, обучает пайплайн и рассчитывает метрики качества. Обученный пайплайн сохраняется в "model_volume" по пути "/app/model/model.pkl". После успешного обучения контейнер завершается с кодом 0.
+
+## Запуск API через Docker Compose
+Чтобы запустить весь проект, то выполняем одну команду из корня проекта с настроенным файлом ".env":
 ```
 docker compose up --build
 ```
+Compose сначала запускает "train". После его успешного завершения сервис "api" загружает "model.pkl" и начинает принимать запросы.
 
-В контейнере автоматически выполнится загрузка данных из S3, предобработка, обучение пайплайна и расчёт метрик качества. Обученный пайплайн сохраняется в Docker volume model_volume по пути /app/model/model.pkl. После завершения обучения контейнер должен заканчить работу с кодом 0.
+### Пример запроса
+- После запуска проекта открываем http://127.0.0.1:8000/docs.
+- Раскрываем POST /predict
+- вносим туда в формате json параметры жилья 
+```json
+{"latitude":51.5074,
+  "longitude": -0.1278,
+  "accommodates": 4,
+  "bathrooms": 1,
+  "bedrooms": 2,
+  "beds": 2,
+  "minimum_nights": 2,
+  "neighbourhood_cleansed": "Westminster",
+  "property_type": "Entire rental unit",
+  "room_type": "Entire home/apt"}
+```
+При проверке сервер возвращает HTTP 200 и прогноз:"predicted_price": 484.84517424320677
